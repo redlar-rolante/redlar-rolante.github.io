@@ -139,12 +139,12 @@ body.isLoja .vf{display:none}.lojaonly{display:none}body.isLoja .lojaonly{displa
     <label>Sábado conta como<select id="sab"><option value="1">dia inteiro</option><option value="0.5">meio dia</option><option value="0">não conta</option></select></label>
     <label>Feriados (dias do mês)<input id="fer" class="w8" placeholder="2, 20"></label>
   </div>
-  <div class="verdict" id="verdict"></div>
+  <div class="verdict vf" id="verdict"></div>
 </section>
 
 <section class="band lojaonly" id="rank" style="padding-top:0"></section>
 
-<section class="band main" style="padding-top:0">
+<section class="band main vf" style="padding-top:0">
   <div>
     <h2>Calendário: dia a dia e semana a semana</h2>
     <div class="cal" id="cal"></div>
@@ -154,14 +154,14 @@ body.isLoja .vf{display:none}.lojaonly{display:none}body.isLoja .lojaonly{displa
 </section>
 
 <section class="band" style="padding-top:0">
-  <h2>Acumulado do mês contra a meta</h2>
+  <h2 id="chartT">Acumulado do mês contra a meta</h2>
   <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Realizado acumulado versus meta acumulada"></svg></div>
 </section>
 
 <section class="band" style="padding-top:0">
-  <h2>Lançamentos e meta diária</h2>
-  <p class="note">Digite o faturamento e os clientes de cada dia, ou cole a tabela do sistema em "Colar do sistema". A <b>meta base</b> é a meta do mês dividida pelos dias úteis. A <b>meta p/ recuperar</b> é quanto precisava vender naquele dia para zerar o atraso, como na tela do sistema.</p>
-  <div class="scroll"><table id="tab"></table></div>
+  <h2 class="vf">Lançamentos e meta diária</h2>
+  <p class="note vf">Digite o faturamento e os clientes de cada dia, ou cole a tabela do sistema em "Colar do sistema". A <b>meta base</b> é a meta do mês dividida pelos dias úteis. A <b>meta p/ recuperar</b> é quanto precisava vender naquele dia para zerar o atraso, como na tela do sistema.</p>
+  <div class="scroll vf"><table id="tab"></table></div>
   <details class="vf">
     <summary>Colar do sistema</summary>
     <p class="note">Na tela "Configuração e Análise de Metas", selecione as linhas da grade, copie (Ctrl+C) e cole aqui. O app lê o dia, o FAT. REALIZADO e o TOTAL CLIENTES. Também aceita linhas simples como "5 13143 3" (dia, faturamento, clientes).</p>
@@ -279,12 +279,12 @@ function render(){
   <td class="${x.accR-x.accM>=0?'t-ok':'t-no'}">${x.fut?'—':br(x.accR-x.accM)}</td></tr>`}
  $('tab').innerHTML=t+`</tbody><tfoot><tr><th>Total</th><th></th><th>${R(c.tot)}</th><th>${br(c.cli)}</th><th>${R(S.meta)}</th><th>${br(pct*100,1)}%</th><th></th><th>${br(c.tot-S.meta)}</th></tr></tfoot>`;
  drawChart(c);window._c=c;side();
- const loja=M.sel===-1;document.body.classList.toggle('isLoja',loja);
+ const loja=M.sel===-1;document.body.classList.toggle('isLoja',loja);$('chartT').textContent=loja?`Acumulado do mês da loja: ${R(c.tot)} de ${R(S.meta)} (${br(pct*100,1)}%)`:'Acumulado do mês contra a meta';
  if(loja){for(const i of $('tab').querySelectorAll('input'))i.disabled=true;
   const rows=M.vend.map((v,i)=>{const k=calc(v);const p=v.meta?k.tot/v.meta:0;const dOk=k.done.filter(x=>x.ok).length;const wk=k.weeks.filter(w=>w.meta>0&&!w.fut);const wOk=wk.filter(w=>w.ok).length;
    const st=!v.meta?'<span class="t-m">definir meta</span>':p>=1?(v.smeta&&k.tot>=v.smeta?'<span class="t-ok">super meta</span>':'<span class="t-ok">batida</span>'):k.open?'<span class="t-m">em andamento</span>':'<span class="t-no">não batida</span>';
    return {p,h:`<tr data-r="${i}"><td><button class="go" data-r="${i}">${esc(v.rep||'Sem nome')}</button></td><td>${R(v.meta)}</td><td>${R(k.tot)}</td><td class="${p>=1?'t-ok':'t-no'}">${v.meta?br(p*100,1)+'%':'—'}</td><td>${dOk}/${k.done.length}</td><td>${wOk}/${wk.length}</td><td>${br(k.cli)}</td><td>${st}</td></tr>`}}).sort((a,b)=>b.p-a.p);
-  $('rank').innerHTML=`<h2>Vendedores</h2><p class="note" style="margin-top:-6px">Clique no nome para abrir a página do vendedor. Os números abaixo são a soma de todos.</p><div class="scroll"><table class="stack"><thead><tr><th>Vendedor</th><th>Meta</th><th>Faturado</th><th>% mês</th><th>Dias batidos</th><th>Semanas</th><th>Clientes</th><th>Situação</th></tr></thead><tbody>${rows.map(r=>r.h).join('')}</tbody></table></div>`}
+  $('rank').innerHTML=`<h2>Vendedores</h2><p class="note" style="margin-top:-6px">Clique no nome para abrir a página do vendedor.</p><div class="scroll"><table class="stack"><thead><tr><th>Vendedor</th><th>Meta</th><th>Faturado</th><th>% mês</th><th>Dias batidos</th><th>Semanas</th><th>Clientes</th><th>Situação</th></tr></thead><tbody>${rows.map(r=>r.h).join('')}</tbody></table></div>`}
 }
 
 const fig=$('chart');
