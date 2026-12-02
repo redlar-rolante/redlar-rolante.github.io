@@ -106,6 +106,11 @@ textarea{width:100%;min-height:150px;font-size:14px;margin-top:8px}
 .loja .ln b{white-space:nowrap}
 .tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:20px;margin:6px 0 8px}
 .tag.ok{background:var(--ok);color:#fff}.tag.no{background:var(--no);color:#fff}.tag.mid{background:#ffffff30}
+body.isLoja .vf{display:none}.lojaonly{display:none}body.isLoja .lojaonly{display:block}
+.vb.home{background:#ffffff1a}.vb.home.on{background:#f3e9e4;color:#1a1817}
+.loja{cursor:pointer}.loja:hover{background:#ffffff1a}.loja.on{outline:2px solid #f3e9e4}
+#rank tbody tr{cursor:pointer}#rank tbody tr:hover td{background:var(--off)}
+.go{all:unset;cursor:pointer;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:900px){.shell{grid-template-columns:minmax(0,1fr)}.side{position:static;height:auto}.vend{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.loja{margin-top:0}}
 @media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.verdict{grid-template-columns:minmax(0,1fr)}.cal{grid-template-columns:repeat(7,minmax(0,1fr))}.wk{grid-column:1/-1;flex-direction:row;gap:10px;align-items:center}.cal .h.wh{display:none}.d{padding:3px 4px;font-size:12px}.d .p{font-size:11px;right:3px}.v b{font-size:28px}}
@@ -115,26 +120,29 @@ textarea{width:100%;min-height:150px;font-size:14px;margin-top:8px}
 <div class="shell">
 <aside class="side" aria-label="Vendedores">
   <div class="brand">Metas Redlar</div>
+  <button class="vb home" data-v="-1" id="homeB"><span class="nm"><span>Visão da loja</span><span>⌂</span></span><span class="st">resumo de todos os vendedores</span></button>
   <h3>Vendedores</h3>
   <div class="vend" id="vend"></div>
   <button class="add" id="addV">+ vendedor</button>
-  <div class="loja" id="loja"></div>
+  <div class="loja" id="loja" data-v="-1" role="button" tabindex="0" title="Abrir visão da loja"></div>
 </aside>
 <main>
 <section class="band">
   <h1 id="title">Metas do mês</h1>
   <p class="sub" id="subtitle">Meta do dia, da semana e do mês, a partir do faturamento diário.</p>
   <div class="bar">
-    <label>Vendedor(a)<input id="rep" class="w12"></label>
+    <label class="vf">Vendedor(a)<input id="rep" class="w12"></label>
     <label>Mês<input id="mes" type="month" class="w12"></label>
-    <label>Meta (R$)<input id="meta" inputmode="decimal" class="w8"></label>
-    <label>Super meta<input id="smeta" inputmode="decimal" class="w8"></label>
-    <label>Mega meta<input id="mmeta" inputmode="decimal" class="w8"></label>
+    <label class="vf">Meta (R$)<input id="meta" inputmode="decimal" class="w8"></label>
+    <label class="vf">Super meta<input id="smeta" inputmode="decimal" class="w8"></label>
+    <label class="vf">Mega meta<input id="mmeta" inputmode="decimal" class="w8"></label>
     <label>Sábado conta como<select id="sab"><option value="1">dia inteiro</option><option value="0.5">meio dia</option><option value="0">não conta</option></select></label>
     <label>Feriados (dias do mês)<input id="fer" class="w8" placeholder="2, 20"></label>
   </div>
   <div class="verdict" id="verdict"></div>
 </section>
+
+<section class="band lojaonly" id="rank" style="padding-top:0"></section>
 
 <section class="band main" style="padding-top:0">
   <div>
@@ -154,7 +162,7 @@ textarea{width:100%;min-height:150px;font-size:14px;margin-top:8px}
   <h2>Lançamentos e meta diária</h2>
   <p class="note">Digite o faturamento e os clientes de cada dia, ou cole a tabela do sistema em "Colar do sistema". A <b>meta base</b> é a meta do mês dividida pelos dias úteis. A <b>meta p/ recuperar</b> é quanto precisava vender naquele dia para zerar o atraso, como na tela do sistema.</p>
   <div class="scroll"><table id="tab"></table></div>
-  <details>
+  <details class="vf">
     <summary>Colar do sistema</summary>
     <p class="note">Na tela "Configuração e Análise de Metas", selecione as linhas da grade, copie (Ctrl+C) e cole aqui. O app lê o dia, o FAT. REALIZADO e o TOTAL CLIENTES. Também aceita linhas simples como "5 13143 3" (dia, faturamento, clientes).</p>
     <textarea id="paste" placeholder="1	0,00	0,00	0,00	0 ..."></textarea>
@@ -165,7 +173,7 @@ textarea{width:100%;min-height:150px;font-size:14px;margin-top:8px}
     <label>Meses salvos<select id="hist"></select></label>
   </div>
   <p class="note">Os dados ficam salvos só neste navegador. Novembro/2026 já vem com os dados da Elizandra; troque o nome e a meta de cada vendedor no topo. Mês, sábado e feriados valem para a loja toda.</p>
-  <div class="bar"><button class="ghost" id="delV">Remover este vendedor</button></div>
+  <div class="bar vf"><button class="ghost" id="delV">Remover este vendedor</button></div>
 </section>
 </main>
 </div>
@@ -190,13 +198,16 @@ const NOV={rep:'Elizandra',mes:'2026-11',meta:190000,smeta:200000,mmeta:215000,s
 let M=null,S=null;
 const blank=(n,base)=>({rep:n,mes:base.mes,meta:0,smeta:0,mmeta:0,sab:base.sab,fer:base.fer,dias:{}});
 const mkey=mes=>'metasLoja:'+mes;
-function useSel(){M.sel=Math.min(Math.max(0,M.sel|0),M.vend.length-1);S=M.vend[M.sel]}
+function buildLoja(){const b=M.vend[0];const L={rep:'Loja',mes:b.mes,sab:b.sab,fer:b.fer,meta:0,smeta:0,mmeta:0,dias:{}};let hasS=false;
+ for(const v of M.vend){hasS=hasS||v.smeta>0;L.meta+=v.meta||0;L.smeta+=v.smeta||v.meta||0;L.mmeta+=v.mmeta||v.smeta||v.meta||0;for(const d in v.dias){const a=L.dias[d]||[0,0];a[0]+=num(v.dias[d][0]);a[1]+=num(v.dias[d][1]);L.dias[d]=a}}
+ if(!hasS){L.smeta=0;L.mmeta=0}return L}
+function useSel(){if(M.sel===-1){S=buildLoja();return}M.sel=Math.min(Math.max(0,M.sel|0),M.vend.length-1);S=M.vend[M.sel]}
 function seed(){if(store.get('metasLoja:seed1'))return;const k=mkey(NOV.mes);const ex=store.get(k);const e=JSON.parse(JSON.stringify(NOV));
  if(!ex)store.set(k,{mes:e.mes,sel:0,vend:[e,blank('Vendedor 2',e),blank('Vendedor 3',e)]});
  else if(!ex.vend.some(v=>(v.rep||'').toLowerCase().includes('elizandra'))){ex.vend.unshift(e);ex.sel=0;store.set(k,ex)}
  const idx=store.get('metasLoja:idx')||[];if(!idx.includes(k)){idx.push(k);store.set('metasLoja:idx',idx)}store.set('metasLoja:last',k);store.set('metasLoja:seed1',1)}
 function load(){seed();const last=store.get('metasLoja:last');M=last&&store.get(last);
- if(!M){const e=JSON.parse(JSON.stringify(NOV));M={mes:e.mes,sel:0,vend:[e,blank('Vendedor 2',e),blank('Vendedor 3',e)]}}useSel()}
+ if(!M){const e=JSON.parse(JSON.stringify(NOV));M={mes:e.mes,sel:0,vend:[e,blank('Vendedor 2',e),blank('Vendedor 3',e)]}}M.sel=-1;useSel()}
 function save(){M.mes=S.mes;const k=mkey(M.mes);store.set(k,M);store.set('metasLoja:last',k);const idx=store.get('metasLoja:idx')||[];if(!idx.includes(k)){idx.push(k);store.set('metasLoja:idx',idx)}fillHist()}
 function fillHist(){const idx=(store.get('metasLoja:idx')||[]).slice().sort().reverse();$('hist').innerHTML=idx.map(k=>{const p=k.split(':')[1];return `<option value="${esc(k)}"${p===M.mes?' selected':''}>${esc(p)}</option>`}).join('')||'<option>—</option>'}
 const shared=()=>{for(const v of M.vend){v.mes=S.mes;v.sab=S.sab;v.fer=S.fer}};
@@ -263,6 +274,12 @@ function render(){
   <td class="${x.accR-x.accM>=0?'t-ok':'t-no'}">${x.fut?'—':br(x.accR-x.accM)}</td></tr>`}
  $('tab').innerHTML=t+`</tbody><tfoot><tr><th>Total</th><th></th><th>${R(c.tot)}</th><th>${br(c.cli)}</th><th>${R(S.meta)}</th><th>${br(pct*100,1)}%</th><th></th><th>${br(c.tot-S.meta)}</th></tr></tfoot>`;
  drawChart(c);window._c=c;side();
+ const loja=M.sel===-1;document.body.classList.toggle('isLoja',loja);
+ if(loja){for(const i of $('tab').querySelectorAll('input'))i.disabled=true;
+  const rows=M.vend.map((v,i)=>{const k=calc(v);const p=v.meta?k.tot/v.meta:0;const dOk=k.done.filter(x=>x.ok).length;const wk=k.weeks.filter(w=>w.meta>0&&!w.fut);const wOk=wk.filter(w=>w.ok).length;
+   const st=!v.meta?'<span class="t-m">definir meta</span>':p>=1?(v.smeta&&k.tot>=v.smeta?'<span class="t-ok">super meta</span>':'<span class="t-ok">batida</span>'):k.open?'<span class="t-m">em andamento</span>':'<span class="t-no">não batida</span>';
+   return {p,h:`<tr data-r="${i}"><td><button class="go" data-r="${i}">${esc(v.rep||'Sem nome')}</button></td><td>${R(v.meta)}</td><td>${R(k.tot)}</td><td class="${p>=1?'t-ok':'t-no'}">${v.meta?br(p*100,1)+'%':'—'}</td><td>${dOk}/${k.done.length}</td><td>${wOk}/${wk.length}</td><td>${br(k.cli)}</td><td>${st}</td></tr>`}}).sort((a,b)=>b.p-a.p);
+  $('rank').innerHTML=`<h2>Vendedores</h2><p class="note" style="margin-top:-6px">Clique no nome para abrir a página do vendedor. Os números abaixo são a soma de todos.</p><div class="scroll"><table class="stack"><thead><tr><th>Vendedor</th><th>Meta</th><th>Faturado</th><th>% mês</th><th>Dias batidos</th><th>Semanas</th><th>Clientes</th><th>Situação</th></tr></thead><tbody>${rows.map(r=>r.h).join('')}</tbody></table></div>`}
 }
 
 const fig=$('chart');
@@ -278,9 +295,11 @@ function drawChart(c){const s=fig;const W=s.clientWidth,H=s.clientHeight;if(!W)r
 const ro=new ResizeObserver(()=>window._c&&drawChart(window._c));ro.observe(fig);
 
 function syncForm(){$('rep').value=S.rep;$('mes').value=S.mes;$('meta').value=br(S.meta);$('smeta').value=br(S.smeta);$('mmeta').value=br(S.mmeta);$('sab').value=S.sab;$('fer').value=S.fer}
-function readForm(){const prevMes=S.mes;S.rep=$('rep').value;S.mes=$('mes').value||S.mes;S.meta=num($('meta').value);S.smeta=num($('smeta').value);S.mmeta=num($('mmeta').value);S.sab=$('sab').value;S.fer=$('fer').value;
- if(S.mes!==prevMes){const nm=S.mes;const ex=store.get(mkey(nm));if(ex){S.mes=prevMes;M=ex;useSel();syncForm()}else{const[y,m]=nm.split('-').map(Number);const fer=feriados(y,m).join(', ');M={mes:nm,sel:M.sel,vend:M.vend.map(v=>({rep:v.rep,mes:nm,meta:v.meta,smeta:v.smeta,mmeta:v.mmeta,sab:v.sab,fer,dias:{}}))};useSel();syncForm()}}
- shared()}
+function readForm(){const loja=M.sel===-1;const prevMes=M.vend[0].mes;
+ if(!loja){S.rep=$('rep').value;S.meta=num($('meta').value);S.smeta=num($('smeta').value);S.mmeta=num($('mmeta').value)}
+ const nm=$('mes').value||prevMes,sab=$('sab').value,fer=$('fer').value;
+ if(nm!==prevMes){const ex=store.get(mkey(nm));const sel=M.sel;if(ex){M=ex;M.sel=sel}else{const[y,m]=nm.split('-').map(Number);const f=feriados(y,m).join(', ');M={mes:nm,sel,vend:M.vend.map(v=>({rep:v.rep,mes:nm,meta:v.meta,smeta:v.smeta,mmeta:v.mmeta,sab:v.sab,fer:f,dias:{}}))}}useSel();syncForm()}
+ else{for(const v of M.vend){v.sab=sab;v.fer=fer}useSel()}}
 for(const id of['rep','mes','meta','smeta','mmeta','sab','fer'])$(id).addEventListener('change',()=>{readForm();save();render()});
 $('tab').addEventListener('change',e=>{const i=e.target.closest('input');if(!i)return;const d=+i.dataset.d;const cur=S.dias[d]||[0,0];cur[+i.dataset.i]=i.dataset.i==='0'?num(i.value):Math.round(num(i.value));if(!i.value.trim()&&!(S.dias[d]&&S.dias[d][1-i.dataset.i]))delete S.dias[d];else S.dias[d]=cur;save();render()});
 $('doPaste').addEventListener('click',()=>{let n=0;for(const line of $('paste').value.split(/\r?\n/)){const tk=line.match(/-?[\d.]+(?:,\d+)?/g);if(!tk||tk.length<2)continue;const d=parseInt(tk[0],10);if(!(d>=1&&d<=31)||/,/.test(tk[0]))continue;
@@ -288,18 +307,20 @@ $('doPaste').addEventListener('click',()=>{let n=0;for(const line of $('paste').
  const dt=new Date(...S.mes.split('-').map((v,i)=>i?+v-1:+v),d);if(fat===0&&cli===0&&dt.getDay()===0)continue;S.dias[d]=[fat,Math.round(cli)];n++}
  save();render();toast(n?`${n} dias importados`:'Nenhuma linha reconhecida')});
 $('clear').addEventListener('click',()=>{S.dias={};save();render();toast('Lançamentos do mês apagados')});
+$('loja').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('loja').click()}});
+$('rank').addEventListener('click',e=>{const r=e.target.closest('[data-r]');if(!r)return;M.sel=+r.dataset.r;useSel();syncForm();save();render();window.scrollTo({top:0})});
 $('hist').addEventListener('change',e=>{const s=e.target.value&&store.get(e.target.value);if(s){M=s;useSel();store.set('metasLoja:last',e.target.value);syncForm();render()}});
-$('vend').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;M.sel=+b.dataset.v;useSel();syncForm();save();render();window.scrollTo({top:0})});
+document.querySelector('.side').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;M.sel=+b.dataset.v;useSel();syncForm();save();render();window.scrollTo({top:0})});
 $('addV').addEventListener('click',()=>{M.vend.push(blank('Vendedor '+(M.vend.length+1),S));M.sel=M.vend.length-1;useSel();syncForm();save();render();$('rep').focus();$('rep').select()});
 let delArm=0;$('delV').addEventListener('click',()=>{if(M.vend.length<2){toast('Precisa ter ao menos um vendedor');return}if(Date.now()-delArm>3000){delArm=Date.now();toast('Clique de novo para confirmar');return}M.vend.splice(M.sel,1);M.sel=0;useSel();syncForm();save();render();toast('Vendedor removido')});
 function side(){const cs=M.vend.map(v=>({v,c:calc(v)}));
+ $('homeB').classList.toggle('on',M.sel===-1);$('loja').classList.toggle('on',M.sel===-1);
  $('vend').innerHTML=cs.map(({v,c},i)=>{const p=v.meta?c.tot/v.meta:0;const dOk=c.done.filter(x=>x.ok).length;return`<button class="vb${i===M.sel?' on':''}" data-v="${i}" aria-current="${i===M.sel}"><span class="nm"><span>${esc(v.rep||'Sem nome')}</span><span class="pc">${v.meta?br(p*100)+'%':'—'}</span></span><span class="mini"><i class="${p>=1?'ok':''}" style="width:${Math.min(100,p*100)}%"></i></span><span class="st">${v.meta?`${R(c.tot)} · ${dOk}/${c.done.length} dias`:'definir meta'}</span></button>`}).join('');
  // loja = soma dos vendedores
- const L={rep:'Loja',mes:S.mes,sab:S.sab,fer:S.fer,meta:0,smeta:0,mmeta:0,dias:{}};
- let hasS=false;for(const v of M.vend){hasS=hasS||v.smeta>0;L.meta+=v.meta||0;L.smeta+=v.smeta||v.meta||0;L.mmeta+=v.mmeta||v.smeta||v.meta||0;for(const d in v.dias){const a=L.dias[d]||[0,0];a[0]+=num(v.dias[d][0]);a[1]+=num(v.dias[d][1]);L.dias[d]=a}}
+ const L=buildLoja();
  const c=calc(L);const p=L.meta?c.tot/L.meta:0;const dOk=c.done.filter(x=>x.ok).length;const wk=c.weeks.filter(k=>k.meta>0&&!k.fut);const wOk=wk.filter(k=>k.ok).length;
  const st=!L.meta?['mid','Definir metas']:p>=1?['ok','Meta da loja batida']:c.open?['mid','Mês em andamento']:['no','Meta da loja não batida'];
- if(!hasS)L.smeta=0;const tag=L.smeta&&L.meta&&c.tot>=L.smeta?['ok','Super meta batida']:st;
+ const tag=L.smeta&&L.meta&&c.tot>=L.smeta?['ok','Super meta batida']:st;
  $('loja').innerHTML=`<h3>Meta da loja</h3><div class="big2">${br(p*100,1)}%</div><span class="tag ${tag[0]}">${tag[1]}</span>
  <div class="ln"><span>Faturado</span><b>${R(c.tot)}</b></div><div class="ln"><span>Meta</span><b>${R(L.meta)}</b></div>
  <div class="ln"><span>${c.tot>=L.meta?'Acima da meta':'Falta'}</span><b>${R(Math.abs(L.meta-c.tot))}</b></div>
