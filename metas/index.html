@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<meta name="theme-color" content="#1c1512">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Painel de Metas Redlar</title>
 <meta name="robots" content="noindex">
@@ -24,8 +25,8 @@
    PICTURE: big month calendar, each day a tile filled to % of its goal, weeks as rows with verdict at right
    COLOUR and TYPE: pale pink ground, ink, teal = batida, claret = não batida; Libre Franklin
    LAYOUT: verdict strip, calendar + month score, then cumulative chart, daily table, data entry */
-:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff4f0,#271d19);--ink:light-dark(#1a1817,#f3e9e4);--mut:light-dark(#6b5f5a,#b3a39c);--line:light-dark(#e9c7bd,#45362f);--ok:light-dark(#0d7680,#3fb6bf);--no:light-dark(#990f3d,#e0567f);--off:light-dark(#f3d3ca,#33271f)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff4f0,#271d19);--ink:light-dark(#1a1817,#f3e9e4);--mut:light-dark(#6b5f5a,#b3a39c);--line:light-dark(#e9c7bd,#45362f);--ok:light-dark(#0d7680,#3fb6bf);--no:light-dark(#990f3d,#e0567f);--off:light-dark(#f3d3ca,#33271f)}
+:root[data-theme=light]{color-scheme:dark}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
 .band{padding:clamp(20px,3.5vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
@@ -86,19 +87,19 @@ textarea{width:100%;min-height:150px;font-size:14px;margin-top:8px}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 
 .shell{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
-.side{background:var(--ink);color:var(--bg);padding:22px 16px;position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column;gap:14px}
+.side{background:#0d0a08;color:#f3e9e4;border-right:1px solid #2e241f;padding:22px 16px;position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column;gap:14px}
 .side h3{margin:0;font-size:13px;font-weight:500;opacity:.75}
 .side .brand{font-weight:800;font-size:20px;line-height:1.1}
 .vend{display:grid;gap:6px}
 .vb{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:5px;padding:10px 12px;border-radius:8px;background:#ffffff10;min-height:44px}
 .vb:hover{background:#ffffff1f}.vb:focus-visible{outline:3px solid var(--ok)}
-.vb.on{background:var(--bg);color:var(--ink)}
+.vb.on{background:#f3e9e4;color:#1a1817}
 .vb .nm{display:flex;justify-content:space-between;gap:8px;font-weight:700}
 .vb .pc{font-weight:800;white-space:nowrap}
-.mini{height:6px;border-radius:3px;background:#ffffff30;overflow:hidden}.vb.on .mini{background:var(--off)}
+.mini{height:6px;border-radius:3px;background:#ffffff30;overflow:hidden}.vb.on .mini{background:#e2d3cc}
 .mini i{display:block;height:100%;background:var(--no)}.mini i.ok{background:var(--ok)}
 .vb .st{font-size:12px;opacity:.8}
-.add{background:transparent;color:var(--bg);border:1px dashed #ffffff60;font-weight:500}
+.add{background:transparent;color:#f3e9e4;border:1px dashed #ffffff60;font-weight:500}
 .loja{margin-top:auto;background:#ffffff10;border-radius:10px;padding:14px}
 .loja .big2{font-size:34px;font-weight:800;line-height:1}
 .loja .ln{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:3px 0;border-top:1px solid #ffffff20}
@@ -204,7 +205,7 @@ function calc(S=window._S){
   const v=S.dias[d]||null;const fut=cur?d>now.getDate()||(d===now.getDate()&&!v):!past;
   days.push({d,wd,w,fat:v?num(v[0]):0,cli:v?num(v[1]):0,has:!!v,fut:fut&&!v});}
  const W=days.reduce((a,x)=>a+x.w,0)||1;let accM=0,accR=0;
- for(const x of days){x.meta=S.meta*x.w/W;x.need=Math.max(0,accM+x.meta-accR);accM+=x.meta;accR+=x.fat;x.accM=accM;x.accR=accR;x.ok=x.w>0&&!x.fut&&x.fat>=x.meta-0.005;x.pct=x.meta?x.fat/x.meta:0}
+ for(const x of days){x.meta=S.meta*x.w/W;x.need=Math.max(0,accM+x.meta-accR);accM+=x.meta;accR+=x.fat;x.accM=accM;x.accR=accR;x.ok=x.w>0&&x.meta>0&&!x.fut&&x.fat>=x.meta-0.005;x.pct=x.meta?x.fat/x.meta:0}
  const weeks=[];for(const x of days){if(!weeks.length||x.wd===0)weeks.push({days:[]});weeks[weeks.length-1].days.push(x)}
  for(const k of weeks){k.meta=k.days.reduce((a,x)=>a+x.meta,0);k.fat=k.days.reduce((a,x)=>a+x.fat,0);k.cli=k.days.reduce((a,x)=>a+x.cli,0);k.fut=k.days.some(x=>x.w>0&&x.fut);k.ok=k.meta>0&&k.fat>=k.meta-0.005;k.from=k.days[0].d;k.to=k.days[k.days.length-1].d}
  const tot=accR,cli=days.reduce((a,x)=>a+x.cli,0);const work=days.filter(x=>x.w>0);const done=work.filter(x=>!x.fut);
