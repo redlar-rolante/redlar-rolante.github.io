@@ -71,6 +71,7 @@ details{margin-top:20px}summary{cursor:pointer;color:var(--mut);font-size:14px;m
 .pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:12px}
 textarea{width:100%;min-height:120px;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:13px/1.4 ui-monospace,monospace}
 .empty{color:var(--mut);padding:30px 0;text-align:center}
+.trow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.back{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:20px;border:1px solid #45362f;color:#f3e9e4;font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap;flex:none}.back:hover{border-color:#b3a39c}.back:focus-visible{outline:3px solid #3fb6bf}
 @media(max-width:820px){.grid,.two{grid-template-columns:minmax(0,1fr)}.cand{grid-template-columns:110px minmax(0,1fr) 100px}}
 @media(prefers-reduced-motion:reduce){.fill{transition:none}}
 </style>
@@ -79,7 +80,7 @@ textarea{width:100%;min-height:120px;background:var(--field);color:var(--ink);bo
 <div class="band">
   <header>
     <div>
-      <h1>Metas da <span>Gerente</span></h1>
+      <div class="trow"><a class="back" href="../gestao/" target="_top">← Gestão</a><h1>Metas da <span>Gerente</span></h1></div>
       <div class="sub">Redlar Rolante · salário = maior entre mínimo, 2% do faturamento e fixo + comissão</div>
     </div>
     <div class="bar">
