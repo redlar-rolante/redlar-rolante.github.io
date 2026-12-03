@@ -57,7 +57,7 @@ input[type=number]{width:100%;background:var(--field);border:1px solid var(--lin
 .chk{list-style:none;margin:0;padding:0}
 .chk li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
 .chk li:last-child{border-bottom:0}
-.chk .s{font-weight:600;white-space:nowrap}.chk .y{color:var(--ok)}.chk .n{color:var(--no)}
+.chk .s{font-weight:600;white-space:nowrap;display:inline-flex;gap:10px;align-items:baseline}.chk .w{font-variant-numeric:tabular-nums;min-width:2.2em;text-align:right}.chk .n .w{opacity:.6}.chk .y{color:var(--ok)}.chk .n{color:var(--no)}
 .tot{display:flex;justify-content:space-between;margin-top:10px;font-weight:700;font-size:15px}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
@@ -233,9 +233,9 @@ function render() {
     $('res').innerHTML = `<div class="hero"><div class="big">${brl(r.sal)}</div><span class="tag">${r.win}</span></div>
       <div class="hint" style="margin-top:8px">${pc(r.v / r.meta * 100)} da meta · ${r.regraA ? 'Regra A (escalonada)' : 'Regra B (simples)'} · comissão ${brl(r.com)}</div>
       <div class="cands">${r.cands.map(c => `<div class="cand ${c[0] === r.win ? 'win' : ''}"><span>${c[0]}</span><div class="track"><div class="fill" style="width:${c[1] / mx * 100}%"></div></div><span class="num">${brl(c[1])}</span></div>`).join('')}</div>`;
-    const li = (t, ok, x) => `<li><span>${t} <span class="hint">· ${x}</span></span><span class="s ${ok ? 'y' : 'n'}">${ok ? '✓' : '✗'}</span></li>`;
-    $('base').innerHTML = r.base.map(b => li(b[0], b[1], b[2])).join('');
-    $('micro').innerHTML = r.micro.map(b => li(b[0], b[1], b[2])).join('');
+    const li = (t, ok, x, w) => `<li><span>${t} <span class="hint">· ${x}</span></span><span class="s ${ok ? 'y' : 'n'}"><span class="w">${w}</span>${ok ? '✓' : '✗'}</span></li>`;
+    $('base').innerHTML = r.base.map(b => li(b[0], b[1], b[2], '0,5')).join('');
+    $('micro').innerHTML = r.micro.map(b => li(b[0], b[1], b[2], '0,1')).join('');
     $('baseT').innerHTML = `<span>Fator base</span><span>${nf(r.fb)}</span>`;
     $('microT').innerHTML = `<span>Micro metas</span><span>${nf(r.mi)}</span>`;
     $('regraT').textContent = r.regraA ? 'Comissão · Regra A (bateu a meta)' : 'Comissão · Regra B (não bateu a meta)';
