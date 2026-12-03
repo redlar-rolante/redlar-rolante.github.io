@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1c1512">
+<meta name="robots" content="noindex">
+<title>Gestão Redlar Rolante</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="Gestão Redlar Rolante">
+<meta property="og:description" content="Indicadores da loja: metas, ticket e conversão, clientes, gerente e equipe.">
+<meta property="og:image" content="https://redlar-rolante.github.io/metas/og-v1.jpg">
+<meta property="og:locale" content="pt_BR">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: painel de gestão da loja, sóbrio, o número principal primeiro
+   IDEA: o quadro de avisos atrás do balcão: um cartão por indicador, abas para abrir cada um
+   PICTURE: grade de 5 cartões compactos, cada um com o número do mês e uma barrinha
+   COLOUR and TYPE: mesmo escuro do Painel de Metas, teal = bom, claret = atenção; Libre Franklin
+   LAYOUT: cabeçalho curto, abas, cartões; cada aba abre o detalhe do indicador */
+:root{color-scheme:dark;--bg:#1c1512;--card:#271d19;--card2:#2f241f;--ink:#f3e9e4;--mut:#b3a39c;--line:#45362f;--ok:#3fb6bf;--no:#e0567f;--off:#33271f;--red:#e5383b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px) 40px}
+header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(26px,3.6vw,36px);line-height:1.05;margin:0;font-weight:800}
+h1 span{color:var(--red)}
+.sub{color:var(--mut);font-size:14px;margin:4px 0 0}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:18px 0 16px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.tab{all:unset;flex:none;white-space:nowrap;box-sizing:border-box;cursor:pointer;padding:10px 14px;min-height:44px;border-radius:10px 10px 0 0;font-weight:700;font-size:14px;color:var(--mut);display:inline-flex;align-items:center;gap:8px}
+.tab:hover{color:var(--ink)}.tab.on{color:var(--ink);background:var(--card);box-shadow:inset 0 -3px 0 var(--red)}
+.tab:focus-visible{outline:3px solid var(--ok)}
+.tab i{font-style:normal;font-size:11px;padding:1px 6px;border-radius:20px;background:var(--off);color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:8px;cursor:pointer;transition:border-color .15s}
+.card:hover{border-color:var(--mut)}.card:focus-visible{outline:3px solid var(--ok)}
+.card .hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card .t{font-size:13px;color:var(--mut);font-weight:700;text-transform:none}
+.badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;white-space:nowrap}
+.badge.real{background:#3fb6bf26;color:var(--ok)}.badge.teste{background:#e0567f22;color:var(--no)}
+.big{font-size:clamp(30px,4.4vw,40px);font-weight:800;line-height:1}
+.big.ok{color:var(--ok)}.big.no{color:var(--no)}
+.lbl{font-size:13px;color:var(--mut)}
+.track{height:8px;background:var(--off);border-radius:4px;overflow:hidden}.track i{display:block;height:100%;background:var(--no)}.track i.ok{background:var(--ok)}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:13px;border-top:1px solid var(--line);padding-top:8px;margin-top:2px}
+.kv span:nth-child(even){text-align:right;font-weight:700;white-space:nowrap}
+.go{margin-top:auto;font-size:13px;font-weight:700;color:var(--ok)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.6vw,26px)}
+.panel h2{margin:0 0 4px;font-size:24px;font-weight:800}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:16px 0}
+.st{background:var(--card2);border-radius:10px;padding:12px 14px}
+.st b{display:block;font-size:24px;font-weight:800;line-height:1.15}
+.st span{font-size:13px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-size:13px;color:var(--mut);font-weight:500}td:first-child,th:first-child{text-align:left}
+.scroll{overflow-x:auto}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;border-radius:8px;font-weight:700;text-decoration:none;background:var(--ok);color:#06211f;border:0;cursor:pointer;font:inherit;font-weight:700}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.note{font-size:13px;color:var(--mut)}
+.t-ok{color:var(--ok);font-weight:700}.t-no{color:var(--no);font-weight:700}
+.bars{display:grid;gap:8px;margin-top:8px}
+.bars .r{display:grid;grid-template-columns:8em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:14px}
+.bars .r span:last-child{text-align:right;font-weight:700;white-space:nowrap}
+[hidden]{display:none!important}
+@media(max-width:600px){.bars .r{grid-template-columns:6em minmax(0,1fr) 4.8em}.tab{padding:10px}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><h1>Gestão <span>Redlar</span> Rolante</h1><p class="sub" id="sub">Indicadores da loja</p></div>
+  </header>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Indicadores"></nav>
+  <main id="view"></main>
+  <p class="note" style="margin-top:22px">Os indicadores marcados <b class="t-ok">dados reais</b> vêm do Painel de Metas e das Metas da Gerente salvos neste navegador. Os marcados <b class="t-no">teste</b> usam números fictícios até ligarmos a fonte de verdade.</p>
+</div>
+<iframe id="seed" title="carregar dados" hidden></iframe>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const br=(v,d=0)=>(v<0?'-':'')+Math.abs(v).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const R=v=>'R$ '+br(v);
+const P=(v,d=1)=>br(v*100,d)+'%';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=s=>{s=String(s??'').trim();if(!s)return 0;if(/,/.test(s))s=s.replace(/\./g,'').replace(',','.');const n=parseFloat(s);return isFinite(n)?n:0};
+const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+
+// ---------- 1. Metas Redlar (real) ----------
+function metas(){const k=get('metasLoja:last');const M=k&&get(k);if(!M||!M.vend)return null;
+ const[y,m]=M.mes.split('-').map(Number);
+ const vs=M.vend.map(v=>{let t=0,c=0,dias=0;for(const d in v.dias){t+=num(v.dias[d][0]);c+=num(v.dias[d][1]);dias++}return{rep:v.rep,meta:v.meta||0,smeta:v.smeta||0,t,c,dias}});
+ const meta=vs.reduce((a,v)=>a+v.meta,0),tot=vs.reduce((a,v)=>a+v.t,0),cli=vs.reduce((a,v)=>a+v.c,0);
+ const smeta=vs.some(v=>v.smeta)?vs.reduce((a,v)=>a+(v.smeta||v.meta),0):0;
+ const mes=MES[m-1]+'/'+y;
+ return{y,m,mes,vs,meta,smeta,tot,cli,p:meta?tot/meta:0,ok:meta>0&&tot>=meta,bat:vs.filter(v=>v.meta&&v.t>=v.meta).length,nv:vs.filter(v=>v.meta).length}}
+
+// ---------- 4. Gerente (real) ----------
+let GER=null;
+async function gerente(){let S=get('redlar-gerente');
+ if(!S){try{const t=await (await fetch('../metas/gerente.html',{cache:'no-cache'})).text();const m=t.match(/<script type="application\/json" id="dados">([\s\S]*?)<\/script>/);if(m)S=JSON.parse(m[1])}catch(e){}}
+ if(!S||!S.anos)return null;const ys=Object.keys(S.anos).filter(a=>S.anos[a][0]&&'meta' in S.anos[a][0]).sort();const Y=ys.slice(-1)[0];const A=S.anos[Y];
+ let i=-1;A.forEach((d,k)=>{if(d.v)i=k});if(i<0)return null;const d=A[i];
+ const tk=d.n?d.v/d.n:0;let tv=0,tm=0,mb=0;A.forEach(x=>{if(x.v){tv+=x.v;tm+=x.meta||0;if(x.meta&&x.v>=x.meta)mb++}});
+ return{Y,i,mes:MES[i]+'/'+Y,v:d.v,meta:d.meta,p:d.meta?d.v/d.meta:0,regra:d.v>=d.meta?'A (bateu)':'B (não bateu)',tk,c:d.c,n:d.n,pr:d.p,tv,tm,mb,meses:A.filter(x=>x.v).length,hist:A.map((x,k)=>({m:MES[k].slice(0,3),v:x.v,meta:x.meta}))}}
+
+// ---------- 2, 3, 5: dados de teste ----------
+const T={
+ conv:{atend:198,vendas:115,conv:115/198,ticket:2908,itens:2.3,metaConv:.60,metaTicket:2500,metaItens:2.5,
+  sem:[{s:'02–08',c:.61,t:3150},{s:'09–15',c:.55,t:2720},{s:'16–22',c:.52,t:2610},{s:'23–29',c:.63,t:3020},{s:'30',c:.67,t:3480}]},
+ cli:{novos:41,ativos:312,aniv:27,anivEnv:19,aval:12,nota:4.8,ultParc:16,ultParcCont:9,recompra:.22},
+ eq:{salao:4,dep:5,hoje:7,folga:2,horas:42,entregas:58,montagens:34,atraso:3}};
+
+const TABS=[
+ {id:'inicio',n:'Início'},
+ {id:'metas',n:'Metas Redlar',real:1},
+ {id:'conversao',n:'Ticket e conversão',teste:1},
+ {id:'clientes',n:'Clientes e CRM',teste:1},
+ {id:'gerente',n:'Metas da gerente',real:1},
+ {id:'equipe',n:'Equipe e entregas',teste:1}];
+const badge=t=>t.real?'<span class="badge real">dados reais</span>':t.teste?'<span class="badge teste">teste</span>':'';
+const track=(p,ok)=>`<div class="track"><i class="${ok?'ok':''}" style="width:${Math.min(100,Math.max(0,p*100))}%"></i></div>`;
+
+function cardMetas(){const x=metas();const t=TABS[1];
+ if(!x)return`<div class="hd"><span class="t">1 · ${t.n}</span>${badge(t)}</div><div class="big">—</div><div class="lbl">Carregando o Painel de Metas…</div><span class="go">Abrir →</span>`;
+ return`<div class="hd"><span class="t">1 · ${t.n} · ${x.mes}</span>${badge(t)}</div>
+ <div class="big ${x.ok?'ok':'no'}">${P(x.p)}</div><div class="lbl">${R(x.tot)} de ${R(x.meta)} · ${x.ok?'meta batida':'falta '+R(x.meta-x.tot)}</div>${track(x.p,x.ok)}
+ <div class="kv"><span>Vendedores na meta</span><span>${x.bat} de ${x.nv}</span><span>Clientes · ticket</span><span>${br(x.cli)} · ${R(x.cli?x.tot/x.cli:0)}</span></div><span class="go">Ver detalhe →</span>`}
+function cardConv(){const c=T.conv,t=TABS[2];const ok=c.conv>=c.metaConv;
+ return`<div class="hd"><span class="t">2 · ${t.n}</span>${badge(t)}</div><div class="big ${ok?'ok':'no'}">${P(c.conv)}</div><div class="lbl">conversão (meta ${P(c.metaConv,0)}) · ticket ${R(c.ticket)}</div>${track(c.conv/c.metaConv,ok)}
+ <div class="kv"><span>Atendimentos · vendas</span><span>${c.atend} · ${c.vendas}</span><span>Produtos por venda</span><span>${br(c.itens,1)} (meta ${br(c.metaItens,1)})</span></div><span class="go">Ver detalhe →</span>`}
+function cardCli(){const c=T.cli,t=TABS[3];
+ return`<div class="hd"><span class="t">3 · ${t.n}</span>${badge(t)}</div><div class="big">${c.novos}</div><div class="lbl">clientes novos no mês · ${c.ativos} ativos</div>${track(c.anivEnv/c.aniv,c.anivEnv>=c.aniv)}
+ <div class="kv"><span>Aniversariantes enviados</span><span>${c.anivEnv} de ${c.aniv}</span><span>Avaliações Google</span><span>${c.aval} · nota ${br(c.nota,1)}</span></div><span class="go">Ver detalhe →</span>`}
+function cardGer(){const t=TABS[4];const g=GER;
+ if(!g)return`<div class="hd"><span class="t">4 · ${t.n}</span>${badge(t)}</div><div class="big">—</div><div class="lbl">Carregando…</div><span class="go">Abrir →</span>`;
+ const ok=g.p>=1;return`<div class="hd"><span class="t">4 · ${t.n} · ${g.mes}</span>${badge(t)}</div><div class="big ${ok?'ok':'no'}">${P(g.p)}</div><div class="lbl">${R(g.v)} de ${R(g.meta)} · regra ${g.regra}</div>${track(g.p,ok)}
+ <div class="kv"><span>Meses na meta em ${g.Y}</span><span>${g.mb} de ${g.meses}</span><span>Ticket · conversão</span><span>${R(g.tk)} · ${g.c!=null?br(g.c,1)+'%':'—'}</span></div><span class="go">Ver detalhe →</span>`}
+function cardEq(){const e=T.eq,t=TABS[5];const ok=e.atraso===0;
+ return`<div class="hd"><span class="t">5 · ${t.n}</span>${badge(t)}</div><div class="big">${e.hoje} <span style="font-size:18px;color:var(--mut)">de ${e.salao+e.dep}</span></div><div class="lbl">trabalhando hoje · ${e.folga} de folga</div>${track((e.entregas-e.atraso)/e.entregas,ok)}
+ <div class="kv"><span>Entregas · montagens no mês</span><span>${e.entregas} · ${e.montagens}</span><span>Entregas em atraso</span><span class="${ok?'t-ok':'t-no'}">${e.atraso}</span></div><span class="go">Ver detalhe →</span>`}
+const CARDS={metas:cardMetas,conversao:cardConv,clientes:cardCli,gerente:cardGer,equipe:cardEq};
+
+function inicio(){return`<div class="grid">${Object.entries(CARDS).map(([id,f])=>`<article class="card" data-go="${id}" tabindex="0" role="link" aria-label="Abrir ${esc(TABS.find(t=>t.id===id).n)}">${f()}</article>`).join('')}</div>`}
+
+function detMetas(){const x=metas();
+ if(!x)return`<div class="panel"><h2>Metas Redlar</h2><p class="note">Ainda não há dados do Painel de Metas neste navegador.</p><div class="btns"><a class="btn" href="../metas/">Abrir Metas Redlar</a></div></div>`;
+ const rows=x.vs.slice().sort((a,b)=>(b.meta?b.t/b.meta:0)-(a.meta?a.t/a.meta:0)).map(v=>{const p=v.meta?v.t/v.meta:0;return`<div class="r"><span>${esc(v.rep)}</span>${track(p,p>=1)}<span class="${p>=1?'t-ok':'t-no'}">${v.meta?P(p,0):'—'}</span></div>`}).join('');
+ return`<div class="panel"><h2>Metas Redlar · ${x.mes}</h2><p class="note">Soma de todos os vendedores do Painel de Metas.</p>
+ <div class="row"><div class="st"><b class="${x.ok?'t-ok':'t-no'}">${P(x.p)}</b><span>atingido da meta da loja</span></div><div class="st"><b>${R(x.tot)}</b><span>faturado · meta ${R(x.meta)}</span></div>
+ <div class="st"><b>${x.ok?'+'+R(x.tot-x.meta):R(x.meta-x.tot)}</b><span>${x.ok?'acima da meta':'falta para a meta'}</span></div><div class="st"><b>${x.smeta?(x.tot>=x.smeta?'Batida':R(x.smeta-x.tot)):'—'}</b><span>super meta${x.smeta&&x.tot<x.smeta?' (falta)':''}</span></div></div>
+ <h3 style="margin:8px 0 0;font-size:16px">Vendedores</h3><div class="bars">${rows}</div>
+ <div class="btns"><a class="btn" href="../metas/">Abrir Metas Redlar →</a><a class="btn ghost" href="../metas/#gerente">Metas da gerente</a></div></div>`}
+function detConv(){const c=T.conv;
+ return`<div class="panel"><h2>Ticket e conversão <span class="badge teste">teste</span></h2><p class="note">Quantos atendimentos viram venda, quanto vale cada venda e quantos produtos saem por venda. Números fictícios.</p>
+ <div class="row"><div class="st"><b class="${c.conv>=c.metaConv?'t-ok':'t-no'}">${P(c.conv)}</b><span>conversão · meta ${P(c.metaConv,0)}</span></div><div class="st"><b class="t-ok">${R(c.ticket)}</b><span>ticket médio · meta ${R(c.metaTicket)}</span></div><div class="st"><b class="${c.itens>=c.metaItens?'t-ok':'t-no'}">${br(c.itens,1)}</b><span>produtos por venda · meta ${br(c.metaItens,1)}</span></div><div class="st"><b>${c.atend}</b><span>atendimentos no mês</span></div></div>
+ <div class="scroll"><table><thead><tr><th>Semana</th><th>Conversão</th><th>Ticket médio</th></tr></thead><tbody>${c.sem.map(s=>`<tr><td>${s.s}</td><td class="${s.c>=c.metaConv?'t-ok':'t-no'}">${P(s.c,0)}</td><td>${R(s.t)}</td></tr>`).join('')}</tbody></table></div>
+ <p class="note">Para virar real: o ticket já sai do Painel de Metas (faturado ÷ clientes); a conversão precisa do número de atendimentos por dia.</p></div>`}
+function detCli(){const c=T.cli;
+ return`<div class="panel"><h2>Clientes e CRM <span class="badge teste">teste</span></h2><p class="note">Base de clientes e o que o CRM de WhatsApp fez no mês. Números fictícios.</p>
+ <div class="row"><div class="st"><b>${c.novos}</b><span>clientes novos</span></div><div class="st"><b>${c.ativos}</b><span>clientes ativos (12 meses)</span></div><div class="st"><b>${P(c.recompra,0)}</b><span>taxa de recompra</span></div><div class="st"><b>${br(c.nota,1)} ★</b><span>${c.aval} avaliações Google no mês</span></div></div>
+ <div class="bars"><div class="r"><span>Aniversários</span>${track(c.anivEnv/c.aniv,c.anivEnv>=c.aniv)}<span>${c.anivEnv}/${c.aniv}</span></div><div class="r"><span>Última parcela</span>${track(c.ultParcCont/c.ultParc,c.ultParcCont>=c.ultParc)}<span>${c.ultParcCont}/${c.ultParc}</span></div></div>
+ <p class="note">Para virar real: ligar ao CRM Redlar (envios do dia) e ao cadastro de clientes do sistema.</p></div>`}
+function detGer(){const g=GER;
+ if(!g)return`<div class="panel"><h2>Metas da gerente</h2><p class="note">Sem dados.</p><div class="btns"><a class="btn" href="../metas/#gerente">Abrir</a></div></div>`;
+ const mx=Math.max(...g.hist.map(h=>Math.max(h.v||0,h.meta||0)),1);
+ return`<div class="panel"><h2>Metas da gerente · ${g.mes}</h2><p class="note">Último mês lançado na planilha da gerente. O salário detalhado fica na página da gerente.</p>
+ <div class="row"><div class="st"><b class="${g.p>=1?'t-ok':'t-no'}">${P(g.p)}</b><span>da meta da loja · regra ${g.regra}</span></div><div class="st"><b>${R(g.v)}</b><span>vendas · meta ${R(g.meta)}</span></div><div class="st"><b>${g.mb} de ${g.meses}</b><span>meses na meta em ${g.Y}</span></div><div class="st"><b>${R(g.tk)}</b><span>ticket · ${g.n} vendas</span></div></div>
+ <div class="bars">${g.hist.filter(h=>h.v).map(h=>{const p=h.v/(h.meta||1);return`<div class="r"><span>${h.m}</span>${track(h.v/mx,p>=1)}<span class="${p>=1?'t-ok':'t-no'}">${P(p,0)}</span></div>`}).join('')}</div>
+ <div class="btns"><a class="btn" href="../metas/#gerente">Abrir Metas da gerente →</a></div></div>`}
+function detEq(){const e=T.eq;
+ return`<div class="panel"><h2>Equipe e entregas <span class="badge teste">teste</span></h2><p class="note">Quem está na loja hoje e como estão as entregas e montagens. Números fictícios.</p>
+ <div class="row"><div class="st"><b>${e.hoje} de ${e.salao+e.dep}</b><span>trabalhando hoje (${e.salao} salão · ${e.dep} depósito)</span></div><div class="st"><b>${e.entregas}</b><span>entregas no mês</span></div><div class="st"><b>${e.montagens}</b><span>montagens no mês</span></div><div class="st"><b class="${e.atraso?'t-no':'t-ok'}">${e.atraso}</b><span>entregas em atraso</span></div></div>
+ <div class="btns"><a class="btn" href="../escala/">Abrir escala 5x2 →</a></div>
+ <p class="note">Para virar real: ler a escala 5x2 para "quem trabalha hoje" e uma lista de entregas e montagens do depósito.</p></div>`}
+const DET={metas:detMetas,conversao:detConv,clientes:detCli,gerente:detGer,equipe:detEq};
+
+function show(){let id=(location.hash||'').slice(1);if(!TABS.some(t=>t.id===id))id='inicio';
+ $('tabs').innerHTML=TABS.map(t=>`<button class="tab${t.id===id?' on':''}" role="tab" aria-selected="${t.id===id}" data-tab="${t.id}">${esc(t.n)}${t.teste?'<i>teste</i>':''}</button>`).join('');
+ $('view').innerHTML=id==='inicio'?inicio():DET[id]();
+ const x=metas();$('sub').textContent='Indicadores da loja'+(x?' · '+x.mes:'')}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;const id=b.dataset.tab;if(id==='inicio')history.replaceState(null,'',location.pathname);else location.hash=id;show()});
+$('view').addEventListener('click',e=>{const c=e.target.closest('[data-go]');if(c){location.hash=c.dataset.go;window.scrollTo({top:0})}});
+$('view').addEventListener('keydown',e=>{const c=e.target.closest('[data-go]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();c.click()}});
+window.addEventListener('hashchange',show);
+window.addEventListener('storage',show);
+window.addEventListener('focus',()=>{gerente().then(g=>{GER=g;show()})});
+show();
+gerente().then(g=>{GER=g;show()});
+// Se o Painel de Metas nunca foi aberto neste navegador, carrega ele escondido uma vez para criar os dados.
+if(!metas()){const f=$('seed');f.addEventListener('load',()=>setTimeout(show,300));f.src='../metas/';}
+}
+</script>
+</body>
+</html>

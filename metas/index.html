@@ -128,6 +128,7 @@ body.isLoja .vf{display:none}.gerv{display:none}body.isGer main>*{display:none}b
 <body>
 <div class="shell">
 <aside class="side" aria-label="Vendedores">
+  <a href="../gestao/" style="color:#b3a39c;font-size:13px;text-decoration:none;font-weight:700">← Gestão da loja</a>
   <div class="brand">Metas Redlar</div>
   <button class="vb home" data-v="-1" id="homeB"><span class="nm"><span>Visão da loja</span><span>⌂</span></span><span class="st">resumo de todos os vendedores</span></button>
   <button class="vb home" data-v="-2" id="gerB"><span class="nm"><span>Metas da gerente</span><span>R$</span></span><span class="st">salário e comissão do mês</span></button>
@@ -394,6 +395,8 @@ $('copy').addEventListener('click',async()=>{const c=window._c;const dOk=c.done.
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200)}
 
 load();syncForm();fillHist();render();
+if(location.hash==='#gerente')showGer(true);
+window.addEventListener('hashchange',()=>{if(location.hash==='#gerente')showGer(true)});
 }
 </script>
 </body>
