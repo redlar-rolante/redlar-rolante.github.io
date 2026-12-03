@@ -374,7 +374,7 @@ $('clear').addEventListener('click',()=>{S.dias={};save();render();toast('Lança
 $('loja').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('loja').click()}});
 $('rank').addEventListener('click',e=>{const r=e.target.closest('[data-r]');if(!r)return;M.sel=+r.dataset.r;useSel();syncForm();save();render();window.scrollTo({top:0})});
 $('hist').addEventListener('change',e=>{const s=e.target.value&&store.get(e.target.value);if(s){M=s;useSel();store.set('metasLoja:last',e.target.value);syncForm();render()}});
-function showGer(v){ger=v;document.body.classList.toggle('isGer',v);const f=$('gerF');if(v&&!f.getAttribute('src'))f.src='gerente.html?v='+Date.now().toString(36).slice(0,-4);side();window.scrollTo({top:0})}
+function showGer(v){ger=v;document.body.classList.toggle('isGer',v);const f=$('gerF');if(v&&!f.getAttribute('src'))f.src='gerente.html?v='+Date.now().toString(36);side();window.scrollTo({top:0})}
 window.addEventListener('message',e=>{const d=e.data||{};if(d.gerenteH)$('gerF').style.height=Math.max(d.gerenteH+20,innerHeight)+'px';if(d.gerenteTop)window.scrollTo({top:0,behavior:'smooth'})});
 $('pdfB').addEventListener('click',()=>{const t=document.title;const[y,m]=S.mes.split('-');document.title=`Metas Redlar - ${S.rep||'Loja'} - ${MES[+m-1]}-${y}`;const back=()=>{document.title=t;window.removeEventListener('afterprint',back)};window.addEventListener('afterprint',back);setTimeout(()=>{try{window.print()}catch(e){toast('Use Ctrl+P para imprimir ou salvar em PDF')}},50)});
 $('months').addEventListener('click',e=>{const b=e.target.closest('[data-ym]');if(b)goMes(b.dataset.ym)});
