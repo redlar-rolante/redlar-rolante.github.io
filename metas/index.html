@@ -106,6 +106,7 @@ textarea{width:100%;min-height:150px;font-size:14px;margin-top:8px}
 .loja .ln b{white-space:nowrap}
 .tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:20px;margin:6px 0 8px}
 .tag.ok{background:var(--ok);color:#fff}.tag.no{background:var(--no);color:#fff}.tag.mid{background:#ffffff30}
+.filebtn{display:inline-flex;align-items:center;min-height:44px;padding:9px 14px;border-radius:6px;font-weight:700;cursor:pointer;background:var(--ok);color:#06211f}.filebtn:hover{filter:brightness(1.08)}#xls:focus-visible+.note,.filebtn:focus-within{outline:3px solid var(--ok)}
 body.isLoja .vf{display:none}.gerv{display:none}body.isGer main>*{display:none}body.isGer main>.gerv{display:block}.gerv iframe{width:100%;height:100vh;border:0;display:block;background:#1c1512}
 .lojaonly{display:none}body.isLoja .lojaonly{display:block}
 .side>*{flex:none}.vb.home{background:#ffffff1a}.vb.home.on{background:#f3e9e4;color:#1a1817}
@@ -164,6 +165,7 @@ body.isLoja .vf{display:none}.gerv{display:none}body.isGer main>*{display:none}b
 <section class="band" style="padding-top:0">
   <h2 class="vf">Lançamentos e meta diária</h2>
   <p class="note vf">Digite o faturamento e os clientes de cada dia, ou cole a tabela do sistema em "Colar do sistema". A <b>meta base</b> é a meta do mês dividida pelos dias úteis. A <b>meta p/ recuperar</b> é quanto precisava vender naquele dia para zerar o atraso, como na tela do sistema.</p>
+  <div class="bar vf" style="margin:0 0 12px"><label class="filebtn" for="xls">Importar Excel (.xls, .xlsx, .csv)</label><input type="file" id="xls" accept=".xls,.xlsx,.csv,.ods,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden><span class="note" id="xlsMsg">Os dias do arquivo entram no vendedor aberto.</span></div>
   <div class="scroll vf"><table id="tab"></table></div>
   <details class="vf">
     <summary>Colar do sistema</summary>
@@ -316,9 +318,27 @@ function readForm(){const loja=M.sel===-1;const prevMes=M.vend[0].mes;
  else{for(const v of M.vend){v.sab=sab;v.fer=fer}useSel()}}
 for(const id of['rep','mes','meta','smeta','mmeta','sab','fer'])$(id).addEventListener('change',()=>{readForm();save();render()});
 $('tab').addEventListener('change',e=>{const i=e.target.closest('input');if(!i)return;const d=+i.dataset.d;const cur=S.dias[d]||[0,0];cur[+i.dataset.i]=i.dataset.i==='0'?num(i.value):Math.round(num(i.value));if(!i.value.trim()&&!(S.dias[d]&&S.dias[d][1-i.dataset.i]))delete S.dias[d];else S.dias[d]=cur;save();render()});
-$('doPaste').addEventListener('click',()=>{let n=0;for(const line of $('paste').value.split(/\r?\n/)){const tk=line.match(/-?[\d.]+(?:,\d+)?/g);if(!tk||tk.length<2)continue;const d=parseInt(tk[0],10);if(!(d>=1&&d<=31)||/,/.test(tk[0]))continue;
- let fat,cli;if(tk.length>=5){fat=num(tk[3]);cli=num(tk[4])}else{fat=num(tk[1]);cli=tk[2]?num(tk[2]):0}
- const dt=new Date(...S.mes.split('-').map((v,i)=>i?+v-1:+v),d);if(fat===0&&cli===0&&dt.getDay()===0)continue;S.dias[d]=[fat,Math.round(cli)];n++}
+function setDia(d,fat,cli){const[y,m]=S.mes.split('-').map(Number);if(fat===0&&cli===0&&new Date(y,m-1,d).getDay()===0)return 0;S.dias[d]=[fat,Math.round(cli||0)];return 1}
+function importLines(lines){let n=0;for(const line of lines){const tk=String(line).match(/-?[\d.]+(?:,\d+)?/g);if(!tk||tk.length<2)continue;const d=parseInt(tk[0],10);if(!(d>=1&&d<=31)||/,/.test(tk[0]))continue;
+ let fat,cli;if(tk.length>=5){fat=num(tk[3]);cli=num(tk[4])}else{fat=num(tk[1]);cli=tk[2]?num(tk[2]):0}n+=setDia(d,fat,cli)}return n}
+function importRows(rows){let hi=-1,cD=-1,cF=-1,cC=-1;const low=x=>String(x??'').trim().toLowerCase();
+ for(let i=0;i<Math.min(rows.length,40);i++){const r=rows[i].map(low);const d=r.findIndex(x=>x==='dia'||x==='data'||x==='dt');if(d<0)continue;hi=i;cD=d;cF=r.findIndex(x=>/realizado/.test(x));if(cF<0)cF=r.findIndex(x=>/fatur|venda|valor|total/.test(x)&&!/cliente|meta|acum|devol/.test(x));cC=r.findIndex(x=>/cliente/.test(x));break}
+ const val=x=>typeof x==='number'?x:num(x);
+ if(hi>=0&&cF>=0){let n=0;for(const r of rows.slice(hi+1)){let d=r[cD];if(d instanceof Date)d=d.getDate();else if(typeof d==='number')d=d>31?NaN:d;else{const m=String(d??'').trim().match(/^(\d{1,2})(?:[\/.-]\d{1,2}(?:[\/.-]\d{2,4})?)?$/);d=m?+m[1]:NaN}
+  if(!(d>=1&&d<=31))continue;n+=setDia(d,val(r[cF]),cC>=0?val(r[cC]):0)}return n}
+ return importLines(rows.map(r=>r.map(x=>typeof x==='number'?String(x).replace('.',','):x instanceof Date?'':String(x??'')).join('\t')))}
+let XL=null;function loadXL(){return XL||(XL=new Promise((ok,no)=>{if(window.XLSX)return ok(window.XLSX);const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';sc.onload=()=>ok(window.XLSX);sc.onerror=()=>{XL=null;no(new Error('lib'))};document.head.appendChild(sc)}))}
+$('xls').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const msg=$('xlsMsg');msg.textContent='Lendo '+f.name+'…';
+ try{let n=0;
+  if(/\.(csv|txt)$/i.test(f.name)){let t=await f.text();t=t.replace(/^\uFEFF/,'');const first=t.split(/\r?\n/).find(l=>l.trim())||'';const sep=first.includes('\t')?'\t':first.includes(';')?';':',';
+   n=importRows(t.split(/\r?\n/).filter(l=>l.trim()).map(l=>l.split(sep).map(c=>c.replace(/^"|"$/g,'').trim())))}
+  else{const X=await loadXL();const wb=X.read(await f.arrayBuffer(),{type:'array',cellDates:true});
+   for(const nm of wb.SheetNames){const rows=X.utils.sheet_to_json(wb.Sheets[nm],{header:1,raw:true,defval:''});n=importRows(rows);if(n)break}}
+  if(n){save();render();msg.textContent=`${n} dias importados de ${f.name} para ${S.rep}.`;toast(`${n} dias importados`)}
+  else msg.textContent=`Não achei as colunas de dia e faturamento em ${f.name}. Me mande o arquivo para eu ajustar a leitura.`}
+ catch(err){msg.textContent=err&&err.message==='lib'?'Sem internet para carregar o leitor de Excel. Tente de novo.':'Não consegui ler esse arquivo.'}
+ e.target.value=''});
+$('doPaste').addEventListener('click',()=>{const n=importLines($('paste').value.split(/\r?\n/));
  save();render();toast(n?`${n} dias importados`:'Nenhuma linha reconhecida')});
 $('clear').addEventListener('click',()=>{S.dias={};save();render();toast('Lançamentos do mês apagados')});
 $('loja').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('loja').click()}});
