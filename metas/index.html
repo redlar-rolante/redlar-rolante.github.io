@@ -107,6 +107,13 @@ textarea{width:100%;min-height:150px;font-size:14px;margin-top:8px}
 .tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:20px;margin:6px 0 8px}
 .tag.ok{background:var(--ok);color:#fff}.tag.no{background:var(--no);color:#fff}.tag.mid{background:#ffffff30}
 .filebtn{display:inline-flex;align-items:center;min-height:44px;padding:9px 14px;border-radius:6px;font-weight:700;cursor:pointer;background:var(--ok);color:#06211f}.filebtn:hover{filter:brightness(1.08)}#xls:focus-visible+.note,.filebtn:focus-within{outline:3px solid var(--ok)}
+.mrow{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap}
+.months{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;scroll-snap-type:x mandatory}
+.chip{flex:none;scroll-snap-align:start;min-width:58px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-weight:700;font-size:14px;position:relative;padding:0 10px}
+.chip:hover{border-color:var(--mut)}.chip.on{background:var(--ink);color:#1a1817;border-color:var(--ink)}
+.chip:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.chip .dot{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%}
+#anoSel{min-height:44px;border-radius:10px;font-weight:700}
 body.isLoja .vf{display:none}.gerv{display:none}body.isGer main>*{display:none}body.isGer main>.gerv{display:block}.gerv iframe{width:100%;height:100vh;border:0;display:block;background:#1c1512}
 .lojaonly{display:none}body.isLoja .lojaonly{display:block}
 .side>*{flex:none}.vb.home{background:#ffffff1a}.vb.home.on{background:#f3e9e4;color:#1a1817}
@@ -134,9 +141,10 @@ body.isLoja .vf{display:none}.gerv{display:none}body.isGer main>*{display:none}b
 <section class="band">
   <h1 id="title">Metas do mês</h1>
   <p class="sub" id="subtitle">Meta do dia, da semana e do mês, a partir do faturamento diário.</p>
+  <div class="mrow"><select id="anoSel" aria-label="Ano"></select><div class="months" id="months" role="tablist" aria-label="Meses"></div></div>
   <div class="bar">
     <label class="vf">Vendedor(a)<input id="rep" class="w12"></label>
-    <label>Mês<input id="mes" type="month" class="w12"></label>
+    <label style="display:none">Mês<input id="mes" type="month" class="w12"></label>
     <label class="vf">Meta (R$)<input id="meta" inputmode="decimal" class="w8"></label>
     <label class="vf">Super meta<input id="smeta" inputmode="decimal" class="w8"></label>
     <label class="vf">Mega meta<input id="mmeta" inputmode="decimal" class="w8"></label>
@@ -245,8 +253,18 @@ function calc(S=window._S){
  return{y,m,nd,days,weeks,tot,cli,work,done,W,wDone,wLeft,trend,open:done.length<work.length}
 }
 
+const MESC=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+function mesInfo(ym){const rec=ym===M.mes?M:store.get(mkey(ym));if(!rec||!rec.vend)return null;let v;
+ if(M.sel===-1){const keep=M;M=rec;v=buildLoja();M=keep}else v=rec.vend.find(x=>x.rep===S.rep)||rec.vend[M.sel];
+ if(!v||!Object.keys(v.dias||{}).length)return null;const tot=Object.values(v.dias).reduce((a,x)=>a+num(x[0]),0);return{ok:v.meta>0&&tot>=v.meta}}
+function months(){const[y,m]=S.mes.split('-').map(Number);const ys=new Set([y-1,y,y+1,new Date().getFullYear()]);for(const k of store.get('metasLoja:idx')||[])ys.add(+k.split(':')[1].slice(0,4));
+ $('anoSel').innerHTML=[...ys].filter(Boolean).sort().map(a=>`<option${a===y?' selected':''}>${a}</option>`).join('');
+ $('months').innerHTML=MESC.map((n,i)=>{const ym=`${y}-${String(i+1).padStart(2,'0')}`;const inf=mesInfo(ym);const col=!inf?'transparent':inf.ok?'var(--ok)':'var(--mut)';
+  return`<button type="button" role="tab" class="chip${i+1===m?' on':''}" data-ym="${ym}" aria-selected="${i+1===m}" title="${inf?(inf.ok?'meta batida':'meta não batida'):'sem lançamentos'}">${n}<span class="dot" style="background:${col}"></span></button>`}).join('');
+ const on=$('months').querySelector('.on');if(on)on.scrollIntoView({block:'nearest',inline:'nearest'})}
+function goMes(ym){if(ym===S.mes)return;$('mes').value=ym;readForm();save();render()}
 function render(){
- window._S=S;const c=calc(S);const pct=S.meta?c.tot/S.meta:0;
+ window._S=S;months();const c=calc(S);const pct=S.meta?c.tot/S.meta:0;
  $('title').textContent=`Metas de ${MES[c.m-1]}/${c.y} · ${S.rep||'—'}`;
  const dOk=c.done.filter(x=>x.ok).length;const wk=c.weeks.filter(k=>k.meta>0);const wClosed=wk.filter(k=>!k.fut);const wOk=wClosed.filter(k=>k.ok).length;
  const mOk=S.meta>0&&c.tot>=S.meta;
@@ -347,6 +365,8 @@ $('rank').addEventListener('click',e=>{const r=e.target.closest('[data-r]');if(!
 $('hist').addEventListener('change',e=>{const s=e.target.value&&store.get(e.target.value);if(s){M=s;useSel();store.set('metasLoja:last',e.target.value);syncForm();render()}});
 function showGer(v){ger=v;document.body.classList.toggle('isGer',v);const f=$('gerF');if(v&&!f.getAttribute('src'))f.src='gerente.html?v='+Date.now().toString(36).slice(0,-4);side();window.scrollTo({top:0})}
 window.addEventListener('message',e=>{const d=e.data||{};if(d.gerenteH)$('gerF').style.height=Math.max(d.gerenteH+20,innerHeight)+'px';if(d.gerenteTop)window.scrollTo({top:0,behavior:'smooth'})});
+$('months').addEventListener('click',e=>{const b=e.target.closest('[data-ym]');if(b)goMes(b.dataset.ym)});
+$('anoSel').addEventListener('change',e=>{const m=S.mes.slice(5);goMes(e.target.value+'-'+m)});
 document.querySelector('.side').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;if(b.dataset.v==='-2'){showGer(true);return}if(ger)showGer(false);M.sel=+b.dataset.v;useSel();syncForm();save();render();window.scrollTo({top:0})});
 $('addV').addEventListener('click',()=>{M.vend.push(blank('Vendedor '+(M.vend.length+1),S));M.sel=M.vend.length-1;useSel();syncForm();save();render();$('rep').focus();$('rep').select()});
 let delArm=0;$('delV').addEventListener('click',()=>{if(M.vend.length<2){toast('Precisa ter ao menos um vendedor');return}if(Date.now()-delArm>3000){delArm=Date.now();toast('Clique de novo para confirmar');return}M.vend.splice(M.sel,1);M.sel=0;useSel();syncForm();save();render();toast('Vendedor removido')});
