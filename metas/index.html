@@ -208,14 +208,17 @@ function buildLoja(){const b=M.vend[0];const L={rep:'Loja',mes:b.mes,sab:b.sab,f
  if(!hasS){L.smeta=0;L.mmeta=0}return L}
 function useSel(){if(M.sel===-1){S=buildLoja();return}M.sel=Math.min(Math.max(0,M.sel|0),M.vend.length-1);S=M.vend[M.sel]}
 function seed(){if(store.get('metasLoja:seed1'))return;const k=mkey(NOV.mes);const ex=store.get(k);const e=JSON.parse(JSON.stringify(NOV));
- if(!ex)store.set(k,{mes:e.mes,sel:0,vend:[e,fromT(TESTE[0],e),fromT(TESTE[1],e)]});
+ if(!ex)store.set(k,{mes:e.mes,sel:0,vend:[e,fromT(TESTE[0],e)]});
  else if(!ex.vend.some(v=>(v.rep||'').toLowerCase().includes('elizandra'))){ex.vend.unshift(e);ex.sel=0;store.set(k,ex)}
  const idx=store.get('metasLoja:idx')||[];if(!idx.includes(k)){idx.push(k);store.set('metasLoja:idx',idx)}store.set('metasLoja:last',k);store.set('metasLoja:seed1',1)}
 function seed2(){if(store.get('metasLoja:seed2'))return;const k=mkey(NOV.mes);const ex=store.get(k);
- if(ex){const base=ex.vend[0];for(const [i,nm] of [[1,'Vendedor 2'],[2,'Vendedor 3']]){const v=ex.vend[i];if(v&&v.rep===nm&&!Object.keys(v.dias||{}).length)ex.vend[i]=fromT(TESTE[i-1],base)}store.set(k,ex)}
+ if(ex){const base=ex.vend[0];for(const [i,nm] of [[1,'Vendedor 2']]){const v=ex.vend[i];if(v&&v.rep===nm&&!Object.keys(v.dias||{}).length)ex.vend[i]=fromT(TESTE[i-1],base)}store.set(k,ex)}
  store.set('metasLoja:seed2',1)}
-function load(){seed();seed2();const last=store.get('metasLoja:last');M=last&&store.get(last);
- if(!M){const e=JSON.parse(JSON.stringify(NOV));M={mes:e.mes,sel:0,vend:[e,fromT(TESTE[0],e),fromT(TESTE[1],e)]}}M.sel=-1;useSel()}
+function seed3(){if(store.get('metasLoja:seed3'))return;const ks=new Set([...(store.get('metasLoja:idx')||[]),store.get('metasLoja:last')].filter(Boolean));
+ for(const k of ks){const m=store.get(k);if(!m||!m.vend)continue;const keep=m.vend.filter(v=>!(v.rep==='Vendedor 3 (teste)'||(v.rep==='Vendedor 3'&&!Object.keys(v.dias||{}).length)));if(keep.length&&keep.length!==m.vend.length){m.vend=keep;if(m.sel>=keep.length)m.sel=-1;store.set(k,m)}}
+ store.set('metasLoja:seed3',1)}
+function load(){seed();seed2();seed3();const last=store.get('metasLoja:last');M=last&&store.get(last);
+ if(!M){const e=JSON.parse(JSON.stringify(NOV));M={mes:e.mes,sel:0,vend:[e,fromT(TESTE[0],e)]}}M.sel=-1;useSel()}
 function save(){M.mes=S.mes;const k=mkey(M.mes);store.set(k,M);store.set('metasLoja:last',k);const idx=store.get('metasLoja:idx')||[];if(!idx.includes(k)){idx.push(k);store.set('metasLoja:idx',idx)}fillHist()}
 function fillHist(){const idx=(store.get('metasLoja:idx')||[]).slice().sort().reverse();$('hist').innerHTML=idx.map(k=>{const p=k.split(':')[1];return `<option value="${esc(k)}"${p===M.mes?' selected':''}>${esc(p)}</option>`}).join('')||'<option>—</option>'}
 const shared=()=>{for(const v of M.vend){v.mes=S.mes;v.sab=S.sab;v.fer=S.fer}};
