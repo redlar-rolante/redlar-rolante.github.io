@@ -115,6 +115,15 @@ textarea{width:100%;min-height:150px;font-size:14px;margin-top:8px}
 .chip .dot{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%}
 #anoSel{min-height:44px;border-radius:10px;font-weight:700}
 .trow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.back{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:20px;border:1px solid #45362f;color:#f3e9e4;font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap;flex:none}.back:hover{border-color:#b3a39c}.back:focus-visible{outline:3px solid #3fb6bf}
+.pdfb{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:20px;background:#f3e9e4;color:#1a1817;font-size:14px;font-weight:700;white-space:nowrap;flex:none}.pdfb:hover{filter:brightness(.92)}.pdfb:focus-visible{outline:3px solid #3fb6bf}
+@media print{@page{size:A4 landscape;margin:8mm}
+ html,body{-webkit-print-color-adjust:exact;print-color-adjust:exact;background:#1c1512!important}
+ .side,.back,.pdfb,.filebtn,#xls,#xlsMsg,details,#copy,#hist,#delV,.bar.vf,.note,.toast,#anoSel{display:none!important}
+ .shell{display:block}main{zoom:.6}.band{padding:10px 14px!important;max-width:none}
+ .chip{min-height:30px;font-size:12px}.chip:not(.on){opacity:.55}
+ .v,.score,.d,.wk,.fig,tr,.cal{break-inside:avoid}
+ .main{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)!important}
+ input,select{border-color:#45362f}}
 body.isLoja .vf{display:none}.gerv{display:none}body.isGer main>*{display:none}body.isGer main>.gerv{display:block}.gerv iframe{width:100%;height:100vh;border:0;display:block;background:#1c1512}
 .lojaonly{display:none}body.isLoja .lojaonly{display:block}
 .side>*{flex:none}.vb.home{background:#ffffff1a}.vb.home.on{background:#f3e9e4;color:#1a1817}
@@ -141,7 +150,7 @@ body.isLoja .vf{display:none}.gerv{display:none}body.isGer main>*{display:none}b
 <main>
 <section class="gerv" id="gerView"><iframe id="gerF" title="Metas da gerente"></iframe></section>
 <section class="band">
-  <div class="trow"><a class="back" href="../gestao/">← Gestão</a><h1 id="title" style="margin:0">Metas do mês</h1></div>
+  <div class="trow"><a class="back" href="../gestao/">← Gestão</a><h1 id="title" style="margin:0">Metas do mês</h1><button class="pdfb" id="pdfB" type="button" title="Abre a janela de impressão: escolha Salvar como PDF ou a impressora">⬇ Exportar PDF</button></div>
   <p class="sub" id="subtitle">Meta do dia, da semana e do mês, a partir do faturamento diário.</p>
   <div class="mrow"><select id="anoSel" aria-label="Ano"></select><div class="months" id="months" role="tablist" aria-label="Meses"></div></div>
   <div class="bar">
@@ -367,6 +376,7 @@ $('rank').addEventListener('click',e=>{const r=e.target.closest('[data-r]');if(!
 $('hist').addEventListener('change',e=>{const s=e.target.value&&store.get(e.target.value);if(s){M=s;useSel();store.set('metasLoja:last',e.target.value);syncForm();render()}});
 function showGer(v){ger=v;document.body.classList.toggle('isGer',v);const f=$('gerF');if(v&&!f.getAttribute('src'))f.src='gerente.html?v='+Date.now().toString(36).slice(0,-4);side();window.scrollTo({top:0})}
 window.addEventListener('message',e=>{const d=e.data||{};if(d.gerenteH)$('gerF').style.height=Math.max(d.gerenteH+20,innerHeight)+'px';if(d.gerenteTop)window.scrollTo({top:0,behavior:'smooth'})});
+$('pdfB').addEventListener('click',()=>{const t=document.title;const[y,m]=S.mes.split('-');document.title=`Metas Redlar - ${S.rep||'Loja'} - ${MES[+m-1]}-${y}`;const back=()=>{document.title=t;window.removeEventListener('afterprint',back)};window.addEventListener('afterprint',back);setTimeout(()=>{try{window.print()}catch(e){toast('Use Ctrl+P para imprimir ou salvar em PDF')}},50)});
 $('months').addEventListener('click',e=>{const b=e.target.closest('[data-ym]');if(b)goMes(b.dataset.ym)});
 $('anoSel').addEventListener('change',e=>{const m=S.mes.slice(5);goMes(e.target.value+'-'+m)});
 document.querySelector('.side').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;if(b.dataset.v==='-2'){showGer(true);return}if(ger)showGer(false);M.sel=+b.dataset.v;useSel();syncForm();save();render();window.scrollTo({top:0})});

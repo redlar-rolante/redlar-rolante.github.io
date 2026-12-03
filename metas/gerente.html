@@ -72,6 +72,13 @@ details{margin-top:20px}summary{cursor:pointer;color:var(--mut);font-size:14px;m
 textarea{width:100%;min-height:120px;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:13px/1.4 ui-monospace,monospace}
 .empty{color:var(--mut);padding:30px 0;text-align:center}
 .trow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.back{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:20px;border:1px solid #45362f;color:#f3e9e4;font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap;flex:none}.back:hover{border-color:#b3a39c}.back:focus-visible{outline:3px solid #3fb6bf}
+.pdfb{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:20px;background:#f3e9e4;color:#1a1817;font-size:14px;font-weight:700;white-space:nowrap;flex:none}.pdfb:hover{filter:brightness(.92)}.pdfb:focus-visible{outline:3px solid #3fb6bf}
+@media print{@page{size:A4 portrait;margin:8mm}
+ html,body{-webkit-print-color-adjust:exact;print-color-adjust:exact;background:#1c1512!important}
+ .back,.pdfb,#novoAno,#salvar,#copiar,details,.status,#usarP{display:none!important}
+ .band{padding:8px 10px!important;max-width:none;zoom:.7}.chip{min-height:30px}.chip:not(.on){opacity:.55}
+ .grid{grid-template-columns:minmax(0,300px) minmax(0,1fr)!important}.two{grid-template-columns:1fr 1fr!important}
+ .card,tr{break-inside:avoid}.fill{transition:none}}
 @media(max-width:820px){.grid,.two{grid-template-columns:minmax(0,1fr)}.cand{grid-template-columns:110px minmax(0,1fr) 100px}}
 @media(prefers-reduced-motion:reduce){.fill{transition:none}}
 </style>
@@ -80,7 +87,7 @@ textarea{width:100%;min-height:120px;background:var(--field);color:var(--ink);bo
 <div class="band">
   <header>
     <div>
-      <div class="trow"><a class="back" href="../gestao/" target="_top">← Gestão</a><h1>Metas da <span>Gerente</span></h1></div>
+      <div class="trow"><a class="back" href="../gestao/" target="_top">← Gestão</a><h1>Metas da <span>Gerente</span></h1><button class="pdfb" id="pdfB" type="button" title="Abre a janela de impressão: escolha Salvar como PDF ou a impressora">⬇ Exportar PDF</button></div>
       <div class="sub">Redlar Rolante · salário = maior entre mínimo, 2% do faturamento e fixo + comissão</div>
     </div>
     <div class="bar">
@@ -276,6 +283,7 @@ $('copiar').addEventListener('click', async () => { const r = calc(Y, M); if (!r
 $('exp').addEventListener('click', async () => { const t = JSON.stringify(S); $('json').value = t; try { await navigator.clipboard.writeText(t); $('status').textContent = 'Backup copiado.'; } catch (e) { $('status').textContent = 'Backup exibido na caixa de texto.'; } });
 $('imp').addEventListener('click', () => { try { const o = JSON.parse($('json').value); if (!o.anos) throw 0; S = o; S.salvoEm = Date.now(); Y = anos().slice(-1)[0]; M = 0; mark(); $('status').textContent = 'Backup restaurado e salvo neste navegador.'; } catch (e) { $('status').textContent = 'Texto de backup inválido.'; } });
 $('bkp').addEventListener('toggle', render);
+$('pdfB').addEventListener('click',()=>{const t=document.title;document.title=`Metas da Gerente - ${MESL[M]}-${Y}`;const back=()=>{document.title=t;window.removeEventListener('afterprint',back)};window.addEventListener('afterprint',back);setTimeout(()=>{try{window.print()}catch(e){$('status').textContent='Use Ctrl+P para imprimir ou salvar em PDF.'}},50)});
 $('salvar').addEventListener('click', () => { if (!dirty) return; $('status').textContent = persist() ? 'Salvo neste navegador.' : 'Este navegador não permitiu salvar; copie o backup.'; dirty = false; render(); });
 window.addEventListener('storage', e => { if (e.key && e.key.startsWith('metasLoja:')) render(); });
 window.addEventListener('focus', render);
