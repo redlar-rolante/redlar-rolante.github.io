@@ -106,8 +106,9 @@ textarea{width:100%;min-height:150px;font-size:14px;margin-top:8px}
 .loja .ln b{white-space:nowrap}
 .tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:20px;margin:6px 0 8px}
 .tag.ok{background:var(--ok);color:#fff}.tag.no{background:var(--no);color:#fff}.tag.mid{background:#ffffff30}
-body.isLoja .vf{display:none}.lojaonly{display:none}body.isLoja .lojaonly{display:block}
-.vb.home{background:#ffffff1a}.vb.home.on{background:#f3e9e4;color:#1a1817}
+body.isLoja .vf{display:none}.gerv{display:none}body.isGer main>*{display:none}body.isGer main>.gerv{display:block}.gerv iframe{width:100%;height:100vh;border:0;display:block;background:#1c1512}
+.lojaonly{display:none}body.isLoja .lojaonly{display:block}
+.side>*{flex:none}.vb.home{background:#ffffff1a}.vb.home.on{background:#f3e9e4;color:#1a1817}
 .loja{cursor:pointer}.loja:hover{background:#ffffff1a}.loja.on{outline:2px solid #f3e9e4}
 #rank tbody tr{cursor:pointer}#rank tbody tr:hover td{background:var(--off)}
 .go{all:unset;cursor:pointer;font-weight:700;text-decoration:underline;text-underline-offset:3px}
@@ -121,12 +122,14 @@ body.isLoja .vf{display:none}.lojaonly{display:none}body.isLoja .lojaonly{displa
 <aside class="side" aria-label="Vendedores">
   <div class="brand">Metas Redlar</div>
   <button class="vb home" data-v="-1" id="homeB"><span class="nm"><span>Visão da loja</span><span>⌂</span></span><span class="st">resumo de todos os vendedores</span></button>
+  <button class="vb home" data-v="-2" id="gerB"><span class="nm"><span>Metas da gerente</span><span>R$</span></span><span class="st">salário e comissão do mês</span></button>
   <h3>Vendedores</h3>
   <div class="vend" id="vend"></div>
   <button class="add" id="addV">+ vendedor</button>
   <div class="loja" id="loja" data-v="-1" role="button" tabindex="0" title="Abrir visão da loja"></div>
 </aside>
 <main>
+<section class="gerv" id="gerView"><iframe id="gerF" title="Metas da gerente"></iframe></section>
 <section class="band">
   <h1 id="title">Metas do mês</h1>
   <p class="sub" id="subtitle">Meta do dia, da semana e do mês, a partir do faturamento diário.</p>
@@ -195,7 +198,7 @@ function feriados(y,m){const fx={1:[1],4:[21],5:[1],9:[7],10:[12],11:[2,15,20],1
 
 const NOV={rep:'Elizandra',mes:'2026-11',meta:190000,smeta:200000,mmeta:215000,sab:'1',fer:'2, 15, 20',
  dias:{3:[2627,2],4:[4637,2],5:[13143,3],6:[7295,4],7:[19510,6],9:[4606,3],10:[8001,5],11:[2399,1],12:[2318,1],13:[12463,4],14:[7497,2],16:[8658,3],17:[5077,3],18:[1037,1],19:[6652,2],21:[8795,3],23:[7591,1],24:[8829,2],25:[0,0],26:[12922,3],27:[21108,7],28:[6278,3],30:[24469,6]}};
-let M=null,S=null;
+let M=null,S=null,ger=false;
 const TESTE=[{rep:'Vendedor 2 (teste)',meta:150000,smeta:160000,mmeta:170000,dias:{3:[5410,1],4:[6410,2],5:[9800,3],6:[5530,1],7:[7700,3],9:[6660,2],10:[2910,1],11:[5960,2],12:[7060,3],13:[8580,3],14:[2690,1],16:[4020,1],17:[2040,1],18:[8730,4],19:[7650,3],21:[2060,1],23:[10340,4],24:[10180,4],25:[7280,2],26:[6930,2],27:[2660,1],28:[1730,1],30:[6130,2]}},{rep:'Vendedor 3 (teste)',meta:120000,smeta:130000,mmeta:140000,dias:{3:[9730,4],4:[9950,5],5:[9430,4],6:[1960,1],7:[8650,4],9:[5100,2],10:[6080,3],11:[2390,1],12:[2960,1],13:[5290,2],14:[4200,2],16:[5390,2],17:[1410,1],18:[1980,1],19:[7750,3],21:[6600,2],23:[5920,2],24:[7970,4],25:[4500,2],26:[1720,1],27:[8420,3],28:[8620,3],30:[7270,3]}}];
 const fromT=(t,base)=>Object.assign(blank(t.rep,base),JSON.parse(JSON.stringify(t)));
 const blank=(n,base)=>({rep:n,mes:base.mes,meta:0,smeta:0,mmeta:0,sab:base.sab,fer:base.fer,dias:{}});
@@ -315,12 +318,14 @@ $('clear').addEventListener('click',()=>{S.dias={};save();render();toast('Lança
 $('loja').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('loja').click()}});
 $('rank').addEventListener('click',e=>{const r=e.target.closest('[data-r]');if(!r)return;M.sel=+r.dataset.r;useSel();syncForm();save();render();window.scrollTo({top:0})});
 $('hist').addEventListener('change',e=>{const s=e.target.value&&store.get(e.target.value);if(s){M=s;useSel();store.set('metasLoja:last',e.target.value);syncForm();render()}});
-document.querySelector('.side').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;M.sel=+b.dataset.v;useSel();syncForm();save();render();window.scrollTo({top:0})});
+function showGer(v){ger=v;document.body.classList.toggle('isGer',v);const f=$('gerF');if(v&&!f.getAttribute('src'))f.src='gerente.html';side();window.scrollTo({top:0})}
+window.addEventListener('message',e=>{const d=e.data||{};if(d.gerenteH)$('gerF').style.height=Math.max(d.gerenteH+20,innerHeight)+'px';if(d.gerenteTop)window.scrollTo({top:0,behavior:'smooth'})});
+document.querySelector('.side').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;if(b.dataset.v==='-2'){showGer(true);return}if(ger)showGer(false);M.sel=+b.dataset.v;useSel();syncForm();save();render();window.scrollTo({top:0})});
 $('addV').addEventListener('click',()=>{M.vend.push(blank('Vendedor '+(M.vend.length+1),S));M.sel=M.vend.length-1;useSel();syncForm();save();render();$('rep').focus();$('rep').select()});
 let delArm=0;$('delV').addEventListener('click',()=>{if(M.vend.length<2){toast('Precisa ter ao menos um vendedor');return}if(Date.now()-delArm>3000){delArm=Date.now();toast('Clique de novo para confirmar');return}M.vend.splice(M.sel,1);M.sel=0;useSel();syncForm();save();render();toast('Vendedor removido')});
 function side(){const cs=M.vend.map(v=>({v,c:calc(v)}));
- $('homeB').classList.toggle('on',M.sel===-1);$('loja').classList.toggle('on',M.sel===-1);
- $('vend').innerHTML=cs.map(({v,c},i)=>{const p=v.meta?c.tot/v.meta:0;const dOk=c.done.filter(x=>x.ok).length;return`<button class="vb${i===M.sel?' on':''}" data-v="${i}" aria-current="${i===M.sel}"><span class="nm"><span>${esc(v.rep||'Sem nome')}</span><span class="pc">${v.meta?br(p*100)+'%':'—'}</span></span><span class="mini"><i class="${p>=1?'ok':''}" style="width:${Math.min(100,p*100)}%"></i></span><span class="st">${v.meta?`${R(c.tot)} · ${dOk}/${c.done.length} dias`:'definir meta'}</span></button>`}).join('');
+ $('homeB').classList.toggle('on',M.sel===-1&&!ger);$('gerB').classList.toggle('on',ger);$('loja').classList.toggle('on',M.sel===-1&&!ger);
+ $('vend').innerHTML=cs.map(({v,c},i)=>{const p=v.meta?c.tot/v.meta:0;const dOk=c.done.filter(x=>x.ok).length;return`<button class="vb${i===M.sel&&!ger?' on':''}" data-v="${i}" aria-current="${i===M.sel}"><span class="nm"><span>${esc(v.rep||'Sem nome')}</span><span class="pc">${v.meta?br(p*100)+'%':'—'}</span></span><span class="mini"><i class="${p>=1?'ok':''}" style="width:${Math.min(100,p*100)}%"></i></span><span class="st">${v.meta?`${R(c.tot)} · ${dOk}/${c.done.length} dias`:'definir meta'}</span></button>`}).join('');
  // loja = soma dos vendedores
  const L=buildLoja();
  const c=calc(L);const p=L.meta?c.tot/L.meta:0;const dOk=c.done.filter(x=>x.ok).length;const wk=c.weeks.filter(k=>k.meta>0&&!k.fut);const wOk=wk.filter(k=>k.ok).length;
