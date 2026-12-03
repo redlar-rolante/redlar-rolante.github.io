@@ -132,7 +132,7 @@ function cardMetas(){const x=metas();const t=TABS[1];
  if(!x)return`<div class="hd"><span class="t">1 · ${t.n}</span>${badge(t)}</div><div class="big">—</div><div class="lbl">Carregando o Painel de Metas…</div><span class="go">Abrir →</span>`;
  return`<div class="hd"><span class="t">1 · ${t.n} · ${x.mes}</span>${badge(t)}</div>
  <div class="big ${x.ok?'ok':'no'}">${P(x.p)}</div><div class="lbl">${R(x.tot)} de ${R(x.meta)} · ${x.ok?'meta batida':'falta '+R(x.meta-x.tot)}</div>${track(x.p,x.ok)}
- <div class="kv"><span>Vendedores na meta</span><span>${x.bat} de ${x.nv}</span><span>Clientes · ticket</span><span>${br(x.cli)} · ${R(x.cli?x.tot/x.cli:0)}</span></div><span class="go">Ver detalhe →</span>`}
+ <div class="kv"><span>Vendedores na meta</span><span>${x.bat} de ${x.nv}</span><span>Clientes · ticket</span><span>${br(x.cli)} · ${R(x.cli?x.tot/x.cli:0)}</span></div><span class="go">Abrir Metas Redlar →</span>`}
 function cardConv(){const c=T.conv,t=TABS[2];const ok=c.conv>=c.metaConv;
  return`<div class="hd"><span class="t">2 · ${t.n}</span>${badge(t)}</div><div class="big ${ok?'ok':'no'}">${P(c.conv)}</div><div class="lbl">conversão (meta ${P(c.metaConv,0)}) · ticket ${R(c.ticket)}</div>${track(c.conv/c.metaConv,ok)}
  <div class="kv"><span>Atendimentos · vendas</span><span>${c.atend} · ${c.vendas}</span><span>Produtos por venda</span><span>${br(c.itens,1)} (meta ${br(c.metaItens,1)})</span></div><span class="go">Ver detalhe →</span>`}
@@ -142,13 +142,14 @@ function cardCli(){const c=T.cli,t=TABS[3];
 function cardGer(){const t=TABS[4];const g=GER;
  if(!g)return`<div class="hd"><span class="t">4 · ${t.n}</span>${badge(t)}</div><div class="big">—</div><div class="lbl">Carregando…</div><span class="go">Abrir →</span>`;
  const ok=g.p>=1;return`<div class="hd"><span class="t">4 · ${t.n} · ${g.mes}</span>${badge(t)}</div><div class="big ${ok?'ok':'no'}">${P(g.p)}</div><div class="lbl">${R(g.v)} de ${R(g.meta)} · regra ${g.regra}</div>${track(g.p,ok)}
- <div class="kv"><span>Meses na meta em ${g.Y}</span><span>${g.mb} de ${g.meses}</span><span>Ticket · conversão</span><span>${R(g.tk)} · ${g.c!=null?br(g.c,1)+'%':'—'}</span></div><span class="go">Ver detalhe →</span>`}
+ <div class="kv"><span>Meses na meta em ${g.Y}</span><span>${g.mb} de ${g.meses}</span><span>Ticket · conversão</span><span>${R(g.tk)} · ${g.c!=null?br(g.c,1)+'%':'—'}</span></div><span class="go">Abrir Metas da gerente →</span>`}
 function cardEq(){const e=T.eq,t=TABS[5];const ok=e.atraso===0;
  return`<div class="hd"><span class="t">5 · ${t.n}</span>${badge(t)}</div><div class="big">${e.hoje} <span style="font-size:18px;color:var(--mut)">de ${e.salao+e.dep}</span></div><div class="lbl">trabalhando hoje · ${e.folga} de folga</div>${track((e.entregas-e.atraso)/e.entregas,ok)}
  <div class="kv"><span>Entregas · montagens no mês</span><span>${e.entregas} · ${e.montagens}</span><span>Entregas em atraso</span><span class="${ok?'t-ok':'t-no'}">${e.atraso}</span></div><span class="go">Ver detalhe →</span>`}
+const LINK={metas:'../metas/',gerente:'../metas/#gerente'};
 const CARDS={metas:cardMetas,conversao:cardConv,clientes:cardCli,gerente:cardGer,equipe:cardEq};
 
-function inicio(){return`<div class="grid">${Object.entries(CARDS).map(([id,f])=>`<article class="card" data-go="${id}" tabindex="0" role="link" aria-label="Abrir ${esc(TABS.find(t=>t.id===id).n)}">${f()}</article>`).join('')}</div>`}
+function inicio(){return`<div class="grid">${Object.entries(CARDS).map(([id,f])=>`<article class="card" data-go="${id}"${LINK[id]?` data-href="${LINK[id]}"`:''} tabindex="0" role="link" aria-label="Abrir ${esc(TABS.find(t=>t.id===id).n)}">${f()}</article>`).join('')}</div>`}
 
 function detMetas(){const x=metas();
  if(!x)return`<div class="panel"><h2>Metas Redlar</h2><p class="note">Ainda não há dados do Painel de Metas neste navegador.</p><div class="btns"><a class="btn" href="../metas/">Abrir Metas Redlar</a></div></div>`;
@@ -187,7 +188,7 @@ function show(){let id=(location.hash||'').slice(1);if(!TABS.some(t=>t.id===id))
  $('view').innerHTML=id==='inicio'?inicio():DET[id]().replace('<h2>','<div class="trow"><button class="back" data-back type="button">← Gestão</button><h2>').replace('</h2>','</h2></div>');
  const x=metas();$('sub').textContent='Indicadores da loja'+(x?' · '+x.mes:'')}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;const id=b.dataset.tab;if(id==='inicio')history.replaceState(null,'',location.pathname);else location.hash=id;show()});
-$('view').addEventListener('click',e=>{if(e.target.closest('[data-back]')){history.replaceState(null,'',location.pathname);show();window.scrollTo({top:0});return}const c=e.target.closest('[data-go]');if(c){location.hash=c.dataset.go;window.scrollTo({top:0})}});
+$('view').addEventListener('click',e=>{if(e.target.closest('[data-back]')){history.replaceState(null,'',location.pathname);show();window.scrollTo({top:0});return}const c=e.target.closest('[data-go]');if(c){if(c.dataset.href){location.href=c.dataset.href;return}location.hash=c.dataset.go;window.scrollTo({top:0})}});
 $('view').addEventListener('keydown',e=>{const c=e.target.closest('[data-go]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();c.click()}});
 window.addEventListener('hashchange',show);
 window.addEventListener('storage',show);
